@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Startup Domain Race</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        #year {
+            font-size: 40px;
+            margin: 20px;
+            font-weight: bold;
+        }
+
+        canvas {
+            max-width: 1000px;
+            height: 500px;
+            margin: auto;
+        }
+        .chart-container {
+            width: 90%;
+            max-width: 1000px;
+            height: 400px; 
+            margin: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Startup Domain Race</h1>
+    <div id="year">Year: 2008</div>
+    <canvas id="chart"></canvas>
+
+    <h2>Growth Trends Over Time</h2>
+    <div class="chart-container">
+        <canvas id="lineChart"></canvas>
+    </div>
+
+    <script>
+        const data = [
+            { year: 2008, values: { AI: 145, Blockchain: 186, CleanTech: 201, Cybersecurity: 171, "E-commerce": 137, EdTech: 174, FinTech: 149, FoodTech: 112, Gaming: 46, HealthTech: 194 } },
+            { year: 2009, values: { AI: 160, Blockchain: 200, CleanTech: 210, Cybersecurity: 180, "E-commerce": 150, EdTech: 180, FinTech: 160, FoodTech: 120, Gaming: 60, HealthTech: 200 } },
+            { year: 2010, values: { AI: 180, Blockchain: 210, CleanTech: 230, Cybersecurity: 200, "E-commerce": 170, EdTech: 190, FinTech: 180, FoodTech: 140, Gaming: 80, HealthTech: 210 } },
+            { year: 2011, values: { AI: 190, Blockchain: 220, CleanTech: 240, Cybersecurity: 210, "E-commerce": 190, EdTech: 200, FinTech: 200, FoodTech: 150, Gaming: 100, HealthTech: 220 } },
+            { year: 2012, values: { AI: 210, Blockchain: 230, CleanTech: 250, Cybersecurity: 220, "E-commerce": 210, EdTech: 220, FinTech: 220, FoodTech: 170, Gaming: 120, HealthTech: 240 } },
+            { year: 2013, values: { AI: 230, Blockchain: 250, CleanTech: 270, Cybersecurity: 240, "E-commerce": 230, EdTech: 240, FinTech: 240, FoodTech: 190, Gaming: 150, HealthTech: 260 } },
+            { year: 2014, values: { AI: 250, Blockchain: 270, CleanTech: 290, Cybersecurity: 260, "E-commerce": 250, EdTech: 260, FinTech: 260, FoodTech: 210, Gaming: 180, HealthTech: 280 } },
+            { year: 2015, values: { AI: 270, Blockchain: 300, CleanTech: 310, Cybersecurity: 280, "E-commerce": 270, EdTech: 280, FinTech: 280, FoodTech: 230, Gaming: 210, HealthTech: 300 } },
+            { year: 2016, values: { AI: 300, Blockchain: 320, CleanTech: 330, Cybersecurity: 300, "E-commerce": 300, EdTech: 300, FinTech: 310, FoodTech: 260, Gaming: 240, HealthTech: 320 } },
+            { year: 2017, values: { AI: 340, Blockchain: 350, CleanTech: 360, Cybersecurity: 330, "E-commerce": 330, EdTech: 330, FinTech: 340, FoodTech: 290, Gaming: 270, HealthTech: 350 } },
+            { year: 2018, values: { AI: 380, Blockchain: 380, CleanTech: 390, Cybersecurity: 360, "E-commerce": 360, EdTech: 360, FinTech: 370, FoodTech: 320, Gaming: 300, HealthTech: 380 } },
+            { year: 2019, values: { AI: 420, Blockchain: 400, CleanTech: 420, Cybersecurity: 390, "E-commerce": 390, EdTech: 390, FinTech: 400, FoodTech: 350, Gaming: 330, HealthTech: 410 } },
+            { year: 2020, values: { AI: 480, Blockchain: 420, CleanTech: 450, Cybersecurity: 420, "E-commerce": 420, EdTech: 450, FinTech: 440, FoodTech: 380, Gaming: 360, HealthTech: 450 } },
+            { year: 2021, values: { AI: 550, Blockchain: 450, CleanTech: 480, Cybersecurity: 450, "E-commerce": 450, EdTech: 520, FinTech: 500, FoodTech: 420, Gaming: 400, HealthTech: 480 } },
+            { year: 2022, values: { AI: 600, Blockchain: 480, CleanTech: 500, Cybersecurity: 480, "E-commerce": 480, EdTech: 500, FinTech: 550, FoodTech: 450, Gaming: 430, HealthTech: 500 } },
+            { year: 2023, values: { AI: 650, Blockchain: 500, CleanTech: 520, Cybersecurity: 500, "E-commerce": 500, EdTech: 480, FinTech: 600, FoodTech: 480, Gaming: 460, HealthTech: 520 } },
+            { year: 2024, values: { AI: 700, Blockchain: 520, CleanTech: 540, Cybersecurity: 520, "E-commerce": 520, EdTech: 460, FinTech: 650, FoodTech: 500, Gaming: 490, HealthTech: 540 } },
+            { year: 2025, values: { AI: 750, Blockchain: 550, CleanTech: 560, Cybersecurity: 550, "E-commerce": 550, EdTech: 440, FinTech: 700, FoodTech: 520, Gaming: 520, HealthTech: 560 } },
+        ];
+
+        const ctx = document.getElementById('chart').getContext('2d');
+
+        function getTopData(yearData) {
+            let sorted = Object.entries(yearData.values)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 6);
+
+            return {
+                labels: sorted.map(i => i[0]),
+                values: sorted.map(i => i[1])
+            };
+        }
+
+        let first = getTopData(data[0]);
+
+        let chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: first.labels,
+                datasets: [{
+                    label: "Startup Count",
+                    data: first.values,
+                    backgroundColor: [
+                        'blue',
+                        'red',
+                        'orange',
+                        'green',
+                        'purple',
+                        'brown'
+                    ]
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                animation: { duration: 800 },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: { color: 'white' },
+                        grid: { color: 'rgba(255,255,255,0.1)' }
+                    },
+                    y: {
+                        ticks: { color: 'white' }
+                    }
+                }
+            }
+        });
+
+        let i = 0;
+
+        function animate() {
+            i = (i + 1) % data.length;
+
+            let d = getTopData(data[i]);
+
+            document.getElementById("year").innerText = "Year: " + data[i].year;
+
+            chart.data.labels = d.labels;
+            chart.data.datasets[0].data = d.values;
+
+            chart.update();
+        }
+
+        setInterval(animate, 1200);
+
+       //LINE CHART 
+
+        // Get years
+        const years = data.map(d => d.year);
+
+        // Find top 5 domains based on 2025
+        const lastYear = data[data.length - 1].values;
+
+        const topDomains = Object.entries(lastYear)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5)
+            .map(d => d[0]);
+
+
+        const colors = [
+            '#60a5fa', '#f43f5e', '#f59e0b', '#2dd4bf', '#8b5cf6'
+        ];
+
+        const lineDatasets = topDomains.map((domain, index) => ({
+            label: domain,
+            data: data.map(d => d.values[domain]),
+            borderColor: colors[index],
+            backgroundColor: colors[index],
+            borderWidth: 3,
+            tension: 0.4,
+            pointRadius: 3,
+            pointHoverRadius: 6,
+            fill: false
+        }));
+
+        // Chart
+        const ctxLine = document.getElementById('lineChart').getContext('2d');
+
+        new Chart(ctxLine, {
+            type: 'line',
+            data: {
+                labels: years,
+                datasets: lineDatasets
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                interaction: {
+                    mode: 'nearest',
+                    intersect: false
+                },
+
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: 'white',
+                            font: { size: 12 }
+                        }
+                    },
+                    tooltip: {
+                        enabled: true
+                    }
+                },
+
+                scales: {
+                    x: {
+                        ticks: { color: 'white' },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    },
+                    y: {
+                        ticks: { color: 'white' },
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        beginAtZero: false   // 🔥 IMPORTANT FIX
+                    }
+                }
+            }
+        });
+
+    </script>
+
+</body>
+
+</html>
